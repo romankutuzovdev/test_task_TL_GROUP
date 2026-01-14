@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Дерево подразделений{% endblock %}
+
+{% block content %}
+  <h1 class="mb-4">Дерево подразделений с сотрудниками</h1>
+  <p class="text-muted">
+    Дерево отображается в свёрнутом виде. Нажимайте на название подразделения, чтобы развернуть его и увидеть дочерние подразделения и сотрудников.
+  </p>
+
+  {% if root_departments %}
+    <div class="panel-group" id="departmentsAccordion" role="tablist" aria-multiselectable="true">
+      {% include "employees/partials/department_nodes.html" with departments=root_departments total_employees_map=total_employees_map children_map=children_map %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      <p class="mb-0">Подразделения не найдены. Создайте подразделения через <a href="/admin/">административную панель</a> или выполните команду:</p>
+      <code>python manage.py generate_demo_data</code>
+    </div>
+  {% endif %}
+{% endblock %}
+
+

@@ -1,0 +1,77 @@
+{% load employees_extras %}
+{% for department in departments %}
+  {% with item_id=department.id %}
+    <div class="panel panel-default">
+      <div class="panel-heading" role="tab" id="heading-{{ item_id }}">
+        <h4 class="panel-title">
+          <a
+            role="button"
+            data-toggle="collapse"
+            href="#collapse-{{ item_id }}"
+            aria-expanded="false"
+            aria-controls="collapse-{{ item_id }}"
+          >
+            {{ department.name }}
+            {% with direct_count=department.employees.all|length total=total_employees_map|get_item:department.id %}
+              {% if total %}
+                <span class="badge">
+                  {% if direct_count == total %}
+                    {{ total }} сотрудников
+                  {% else %}
+                    {{ direct_count }} + {{ total|subtract:direct_count }} = {{ total }} сотрудников (всего)
+                  {% endif %}
+                </span>
+              {% else %}
+                <span class="badge">{{ direct_count }} сотрудников</span>
+              {% endif %}
+            {% endwith %}
+          </a>
+        </h4>
+      </div>
+      <div
+        id="collapse-{{ item_id }}"
+        class="panel-collapse collapse"
+        role="tabpanel"
+        aria-labelledby="heading-{{ item_id }}"
+      >
+        <div class="panel-body">
+          {% if department.employees.all %}
+            <div class="table-responsive mb-3">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>ФИО</th>
+                    <th>Должность</th>
+                    <th>Дата приёма</th>
+                    <th class="text-right">Зарплата</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for employee in department.employees.all %}
+                    <tr>
+                      <td>{{ employee.full_name }}</td>
+                      <td>{{ employee.position }}</td>
+                      <td>{{ employee.hire_date|date:"d.m.Y" }}</td>
+                      <td class="text-right">{{ employee.salary }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted mb-2">В этом подразделении пока нет сотрудников.</p>
+          {% endif %}
+
+          {% with children=children_map|get_item:department.id %}
+            {% if children %}
+              <div class="panel-group mt-3" id="accordion-{{ item_id }}">
+                {% include "employees/partials/department_nodes.html" with departments=children total_employees_map=total_employees_map children_map=children_map %}
+              </div>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+  {% endwith %}
+{% endfor %}
+
